@@ -267,6 +267,17 @@ body{font-family:"Segoe UI",Inter,Arial,sans-serif;color:var(--text);background:
 .summary-field textarea:focus{
   border-color:var(--accent);box-shadow:0 0 0 3px rgba(14,165,164,.12);
 }
+
+.summary-field-full{grid-column:1 / -1;}
+.summary-field textarea[readonly]{
+  background:var(--info-card-bg);
+  color:var(--text);
+  cursor:default;
+}
+.summary-field textarea[readonly]:focus{
+  border-color:var(--field-border);
+  box-shadow:none;
+}
 .general-photo-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .general-photo-toolbar span{font-size:12px;font-weight:800;color:var(--muted)}
 .general-photo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,220px));justify-content:center;gap:12px}
@@ -693,6 +704,10 @@ button[onclick="confirmClearLoaded()"]:hover{
               <label>General Corrective Action</label>
               <textarea id="eval_general_corrective_action" placeholder="- General corrective action"></textarea>
             </div>
+            <div class="summary-field summary-field-full" id="notesGuidanceCard">
+              <label>Notes &amp; Guidance</label>
+              <textarea id="eval_notes_guidance" placeholder="Notes and guidance from SafePointX settings" readonly></textarea>
+            </div>
           </div>
         </div>
       </section>
@@ -1035,11 +1050,14 @@ function getGeneralPhotosArray(){
 function loadApplicationSummary(){
   const n=getSummaryNotesObject();
   const obs=firstValue(n.general_observation,loadedData.general_observation);
-  const corr=firstValue(n.corrective_action,n.general_corrective_action,loadedData.general_corrective_action);
+  const corr=firstValue(n.corrective_action_original,n.corrective_action,n.general_corrective_action,loadedData.general_corrective_action_original,loadedData.general_corrective_action);
+  const guidance=firstValue(n.general_notes,n.notes_guidance,n.summary_notes_guidance,loadedData.general_notes,loadedData.notes_guidance,loadedData.summary_notes_guidance);
   const obsEl=$("eval_general_observation");
   const corrEl=$("eval_general_corrective_action");
+  const guidanceEl=$("eval_notes_guidance");
   if(obsEl) obsEl.value=normalizeSummaryText(obs);
   if(corrEl) corrEl.value=normalizeSummaryText(corr);
+  if(guidanceEl) guidanceEl.value=normalizeSummaryText(guidance);
   [obsEl,corrEl].forEach(el=>{
     if(!el) return;
     el.addEventListener("focus",()=>{
@@ -1068,11 +1086,19 @@ function collectApplicationSummary(){
   const n=getSummaryNotesObject();
   const obsEl=$("eval_general_observation");
   const corrEl=$("eval_general_corrective_action");
+  const guidanceEl=$("eval_notes_guidance");
   n.general_observation=normalizeSummaryText(obsEl ? obsEl.value : "");
   n.corrective_action=normalizeSummaryText(corrEl ? corrEl.value : "");
   n.general_corrective_action=n.corrective_action;
+  const guidanceText=normalizeSummaryText(guidanceEl ? guidanceEl.value : firstValue(n.general_notes,n.notes_guidance,n.summary_notes_guidance,loadedData.general_notes,loadedData.notes_guidance,loadedData.summary_notes_guidance));
+  n.general_notes=guidanceText;
+  n.notes_guidance=guidanceText;
+  n.summary_notes_guidance=guidanceText;
   loadedData.general_observation=n.general_observation;
   loadedData.general_corrective_action=n.general_corrective_action;
+  loadedData.general_notes=guidanceText;
+  loadedData.notes_guidance=guidanceText;
+  loadedData.summary_notes_guidance=guidanceText;
   n.general_photos_base64=getGeneralPhotosArray();
 }
 
@@ -1600,12 +1626,26 @@ function clearFormNow(){
   });
 
   loadedData.summary_notes = loadedData.summary_notes || {};
+  const preservedGuidance = firstValue(
+    loadedData.summary_notes.general_notes,
+    loadedData.summary_notes.notes_guidance,
+    loadedData.summary_notes.summary_notes_guidance,
+    loadedData.general_notes,
+    loadedData.notes_guidance,
+    loadedData.summary_notes_guidance
+  );
   loadedData.summary_notes.general_observation = "";
   loadedData.summary_notes.corrective_action = "";
   loadedData.summary_notes.general_corrective_action = "";
+  loadedData.summary_notes.general_notes = preservedGuidance;
+  loadedData.summary_notes.notes_guidance = preservedGuidance;
+  loadedData.summary_notes.summary_notes_guidance = preservedGuidance;
   loadedData.summary_notes.general_photos_base64 = [];
   loadedData.general_observation = "";
   loadedData.general_corrective_action = "";
+  loadedData.general_notes = preservedGuidance;
+  loadedData.notes_guidance = preservedGuidance;
+  loadedData.summary_notes_guidance = preservedGuidance;
   loadedData.general_photos_base64 = [];
   loadedData.general_photos = [];
 
