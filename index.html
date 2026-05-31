@@ -119,7 +119,7 @@ body{font-family:"Segoe UI",Inter,Arial,sans-serif;color:var(--text);background:
 .photo-wrap:hover .photo-img{filter:brightness(1.04)}
 .mini-btn{border:none;border-radius:6px;padding:4px 8px;cursor:pointer;font-weight:800;font-size:11px;background:var(--brand);color:#fff}
 .mini-btn-danger{background:#dc2626!important;color:#fff!important}
-.mini-btn-rotate{background:var(--brand2)!important;color:#fff!important;min-width:30px;padding:4px 7px!important}
+.mini-btn-rotate{background:var(--brand2)!important;color:#fff!important;min-width:52px;padding:4px 8px!important;text-align:center}
 
 .locked-note-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .locked-note-card{border:1px solid var(--info-card-border);border-radius:12px;padding:10px;background:var(--info-card-bg)}
@@ -155,7 +155,8 @@ body{font-family:"Segoe UI",Inter,Arial,sans-serif;color:var(--text);background:
   .mobile-topbar{display:flex}
   .panel{position:relative;top:0;border-radius:16px;border-top:4px solid var(--brand);margin-bottom:12px;padding:14px}
   .panel .stack{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-  .panel .btn{min-height:42px;font-size:12px;padding:10px 8px}
+  .panel .btn{height:42px;min-height:42px;font-size:12px;padding:10px 8px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .panel #clearBtn{font-size:11px}
 }
 @media(max-width:768px){
   body{padding:8px}
@@ -1015,7 +1016,7 @@ function renderGeneralPhotos(){
       <div class="general-photo-head">
         <strong>Photo #${idx+1}</strong>
         <div class="general-photo-tools">
-          <button type="button" class="mini-btn mini-btn-rotate" title="Rotate photo">↻</button>
+          <button type="button" class="mini-btn mini-btn-rotate" title="Rotate photo">Rotate</button>
           <button type="button" class="mini-btn mini-btn-danger">Delete</button>
         </div>
       </div>
@@ -1238,7 +1239,7 @@ function drawPhotos(row,item){
       <div class="photo-head">
         <div class="photo-num">Photo #${idx+1}</div>
         <div class="photo-tools">
-          <button type="button" class="mini-btn mini-btn-rotate" title="Rotate photo">↻</button>
+          <button type="button" class="mini-btn mini-btn-rotate" title="Rotate photo">Rotate</button>
           <button type="button" class="mini-btn mini-btn-danger">Delete</button>
         </div>
       </div>
