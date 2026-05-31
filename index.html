@@ -85,6 +85,7 @@ body{font-family:"Segoe UI",Inter,Arial,sans-serif;color:var(--text);background:
 .check-row:hover{border-color:#bfd0e1}
 .check-row.row-unrated{border-color:var(--line);background:var(--check-row-bg)}
 .check-title{font-size:13px;font-weight:800;line-height:1.45;grid-area:title;color:var(--text);padding-right:4px}
+.score-weight-label{display:inline-flex;align-items:center;margin-left:8px;padding-left:10px;border-left:2px solid var(--text);font-size:12px;font-weight:900;color:var(--text);white-space:nowrap}
 .check-meta{font-size:10px;color:var(--muted);font-weight:900;text-transform:uppercase;letter-spacing:.05em;margin-top:3px}
 .rating-group{grid-area:rating;display:flex;flex-direction:row;gap:4px;align-items:center;flex-wrap:wrap}
 .status-opt{border:1.5px solid var(--line);border-radius:18px;background:transparent;padding:0;cursor:pointer;transition:.15s;display:flex;align-items:center;justify-content:center}
@@ -112,12 +113,13 @@ body{font-family:"Segoe UI",Inter,Arial,sans-serif;color:var(--text);background:
 .photo-card{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card);display:flex;flex-direction:column}
 .photo-head{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:5px 8px;background:var(--check-head-bg);border-bottom:1px solid var(--line);flex:none}
 .photo-num{font-size:11px;font-weight:900;color:var(--brand)}
-.photo-tools{display:flex;gap:3px}
-.photo-wrap{width:200px;height:130px;margin:auto;position:relative;overflow:hidden;background:#1a1a2e;display:flex;align-items:center;justify-content:center}
-.photo-img{width:100%;height:100%;object-fit:cover;object-position:center;display:block;transform-origin:center;transition:transform .2s;cursor:zoom-in}
-.photo-wrap:hover .photo-img{transform:scale(1.04)}
+.photo-tools,.general-photo-tools{display:flex;gap:4px;align-items:center}
+.photo-wrap{width:200px;height:130px;margin:auto;position:relative;overflow:hidden;background:#fff;display:flex;align-items:center;justify-content:center}
+.photo-img{width:100%;height:100%;object-fit:contain;object-position:center;display:block;transform-origin:center;transition:transform .2s;cursor:zoom-in}
+.photo-wrap:hover .photo-img{filter:brightness(1.04)}
 .mini-btn{border:none;border-radius:6px;padding:4px 8px;cursor:pointer;font-weight:800;font-size:11px;background:var(--brand);color:#fff}
 .mini-btn-danger{background:#dc2626!important;color:#fff!important}
+.mini-btn-rotate{background:var(--brand2)!important;color:#fff!important;min-width:30px;padding:4px 7px!important}
 
 .locked-note-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .locked-note-card{border:1px solid var(--info-card-border);border-radius:12px;padding:10px;background:var(--info-card-bg)}
@@ -132,7 +134,7 @@ body{font-family:"Segoe UI",Inter,Arial,sans-serif;color:var(--text);background:
 
 .lightbox{display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:2000;align-items:center;justify-content:center;padding:16px}
 .lightbox.open{display:flex}
-.lightbox-img{max-width:88vw;max-height:88vh;object-fit:contain;border-radius:10px;box-shadow:0 10px 60px rgba(0,0,0,.7);display:block}
+.lightbox-img{max-width:88vw;max-height:88vh;object-fit:contain;border-radius:10px;box-shadow:0 10px 60px rgba(0,0,0,.7);display:block;transform-origin:center}
 .lightbox-close{position:fixed;top:16px;right:20px;background:rgba(255,255,255,.15);border:none;color:#fff;font-size:24px;border-radius:50%;width:40px;height:40px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s;z-index:2001}
 .lightbox-close:hover{background:rgba(255,255,255,.28)}
 .toast{position:fixed;right:16px;bottom:16px;z-index:2100;background:#0b3356;color:#fff;border-radius:14px;padding:12px 16px;box-shadow:0 18px 40px rgba(11,51,86,.25);font-weight:900;font-size:13px;display:none}
@@ -270,8 +272,8 @@ body{font-family:"Segoe UI",Inter,Arial,sans-serif;color:var(--text);background:
 .general-photo-card{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
 .general-photo-head{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 8px;background:var(--check-head-bg);border-bottom:1px solid var(--line)}
 .general-photo-head strong{font-size:11px;color:var(--brand)}
-.general-photo-wrap{height:140px;background:#111;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.general-photo-wrap img{width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in}
+.general-photo-wrap{height:140px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.general-photo-wrap img{width:100%;height:100%;object-fit:contain;display:block;cursor:zoom-in;transform-origin:center;transition:transform .2s,filter .2s}
 .general-photo-caption{padding:8px}
 .general-photo-caption textarea{
   width:100%;border:1px solid var(--field-border);border-radius:8px;
@@ -304,6 +306,13 @@ body{font-family:"Segoe UI",Inter,Arial,sans-serif;color:var(--text);background:
   .check-title{
     font-size:13.5px !important;
     line-height:1.45 !important;
+  }
+  .score-weight-label{
+    display:inline-flex !important;
+    margin-left:6px !important;
+    padding-left:8px !important;
+    font-size:12px !important;
+    white-space:nowrap !important;
   }
   .rating-group{
     display:grid !important;
@@ -440,6 +449,53 @@ body{font-family:"Segoe UI",Inter,Arial,sans-serif;color:var(--text);background:
   font-weight:800;
 }
 
+
+/* ===== REQUIRED SAVE VALIDATION MODAL + MISSING FIELD HIGHLIGHT ===== */
+.app-modal-overlay{
+  display:none;position:fixed;inset:0;background:rgba(15,23,42,.58);
+  z-index:3600;align-items:center;justify-content:center;padding:16px;
+}
+.app-modal-overlay.open{display:flex}
+.app-modal{
+  width:min(620px,94vw);background:var(--card);border:1px solid var(--line);
+  border-radius:18px;box-shadow:0 24px 80px rgba(15,23,42,.34);overflow:hidden;
+}
+.app-modal-head{
+  padding:15px 18px;background:linear-gradient(135deg,var(--brand),var(--accent));
+  color:#fff;font-size:16px;font-weight:900;display:flex;align-items:center;gap:9px;
+}
+.app-modal-head.warning{background:linear-gradient(135deg,#b45309,#dc2626)}
+.app-modal-body{padding:16px 18px;color:var(--text);font-size:13px;line-height:1.6;max-height:58vh;overflow:auto}
+.app-modal-body ul{margin:10px 0 0 18px;padding:0}
+.app-modal-body li{margin:4px 0;font-weight:800}
+.app-modal-actions{display:flex;justify-content:flex-end;padding:12px 18px 16px;border-top:1px solid var(--line)}
+.app-modal-actions .btn{width:auto;min-width:120px}
+.eval-field input.field-error,
+.eval-field select.field-error,
+.summary-field textarea.field-error,
+.comment-field textarea.field-error{
+  border-color:#ef4444!important;box-shadow:0 0 0 3px rgba(239,68,68,.15)!important;background:#fff1f2!important;
+}
+[data-theme="dark"] .eval-field input.field-error,
+[data-theme="dark"] .eval-field select.field-error,
+[data-theme="dark"] .summary-field textarea.field-error,
+[data-theme="dark"] .comment-field textarea.field-error{
+  background:#4a1f28!important;color:#fff!important;
+}
+.check-row.item-error,
+.check-row.item-error:hover{
+  border-color:#ef4444!important;background:#fff1f2!important;box-shadow:0 0 0 3px rgba(239,68,68,.10)!important;
+}
+[data-theme="dark"] .check-row.item-error,
+[data-theme="dark"] .check-row.item-error:hover{
+  background:#4a1f28!important;border-color:#ef4444!important;
+}
+.photo-img,.general-photo-wrap img{object-fit:contain!important;object-position:center!important;background:#fff!important}
+.photo-wrap:hover .photo-img{transform:none!important}
+@media(max-width:540px){
+  .app-modal-actions{display:grid;grid-template-columns:1fr}.app-modal-actions .btn{width:100%}
+}
+
 </style>
 </head>
 <body>
@@ -471,6 +527,7 @@ body{font-family:"Segoe UI",Inter,Arial,sans-serif;color:var(--text);background:
         <button class="btn btn-primary" onclick="openJsonFile()">📂 Import JSON File</button>
         <input class="file-input" id="jsonInput" type="file" accept=".json,application/json">
         <button class="btn btn-soft" id="saveBtn" onclick="saveJson()" disabled>💾 Save JSON File</button>
+        <button class="btn btn-theme" id="clearFormBtn" onclick="openClearFormModal()" disabled>🧹 Clear Form</button>
         <button class="btn btn-theme" id="themeBtn" onclick="toggleTheme()">🌙 Dark Mode</button>
         <button class="btn btn-danger" id="clearBtn" onclick="openClearModal()" disabled>🗑️ Clear Loaded JSON</button>
         <div class="autosave-badge" id="draftStatus"></div>
@@ -579,6 +636,34 @@ body{font-family:"Segoe UI",Inter,Arial,sans-serif;color:var(--text);background:
   </div>
 </div>
 
+<div class="confirm-overlay" id="clearFormConfirmOverlay">
+  <div class="confirm-modal">
+    <div class="confirm-head">Confirm Clear Form</div>
+    <div class="confirm-body">
+      This will clear all editable form entries in the currently loaded inspection JSON.
+      <br><br>
+      It will remove report information, checklist ratings, checklist comments, item photos, flags, summary notes, and general photo evidence from the evaluator screen.
+      <br><br>
+      It will not delete the original JSON file from your device unless you save the cleared JSON afterward.
+    </div>
+    <div class="confirm-actions">
+      <button class="btn btn-soft" type="button" onclick="closeClearFormModal()">Cancel</button>
+      <button class="btn btn-danger" type="button" onclick="confirmClearForm()">Clear Form</button>
+    </div>
+  </div>
+</div>
+
+
+<div class="app-modal-overlay" id="appModalOverlay" role="dialog" aria-modal="true" aria-labelledby="appModalTitle">
+  <div class="app-modal">
+    <div class="app-modal-head" id="appModalHead"><span id="appModalIcon">⚠️</span><span id="appModalTitle">System Message</span></div>
+    <div class="app-modal-body" id="appModalBody"></div>
+    <div class="app-modal-actions">
+      <button class="btn btn-soft" type="button" onclick="closeAppModal()">OK</button>
+    </div>
+  </div>
+</div>
+
 <div id="toast" class="toast"></div>
 
 <script>
@@ -617,11 +702,73 @@ function safe(value){
   return String(value ?? "").replace(/[&<>'"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;",'"':"&quot;"}[c]));
 }
 
+function showAppModal(title,message,options={}){
+  const overlay=$("appModalOverlay");
+  const head=$("appModalHead");
+  const titleEl=$("appModalTitle");
+  const iconEl=$("appModalIcon");
+  const body=$("appModalBody");
+  if(!overlay || !body){ alert(String(message||title||"System Message")); return; }
+  titleEl.textContent=title || "System Message";
+  iconEl.textContent=options.icon || "⚠️";
+  head.classList.toggle("warning", options.tone === "warning" || options.tone === "error");
+  body.innerHTML=message || "";
+  overlay.classList.add("open");
+}
+function closeAppModal(){
+  const overlay=$("appModalOverlay");
+  if(overlay) overlay.classList.remove("open");
+}
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){
+    closeAppModal();
+    closeClearModal();
+    closeClearFormModal();
+  }
+});
+function isMobileDevice(){
+  return isIOSDevice() || /Android/i.test(navigator.userAgent || "");
+}
+function buildMissingListHtml(items,intro){
+  return `<p>${safe(intro || "Please complete the missing required information before saving JSON.")}</p><ul>` +
+    items.map(x=>`<li>${safe(x)}</li>`).join("") +
+    `</ul>`;
+}
+
 function statusScore(status){
   if(status==="achieved") return 100;
   if(status==="partial") return 50;
   if(status==="failed" || status==="not_achieved") return 0;
   return null;
+}
+
+function getItemScoreWeight(item){
+  const candidates=[
+    item.score_weight,
+    item.scoreWeight,
+    item.weight,
+    item.item_weight,
+    item.itemWeight,
+    item.weight_score,
+    item.weightScore,
+    item.points,
+    item.max_points,
+    item.max_score,
+    item.score_value,
+    item.scoreValue
+  ];
+  for(const value of candidates){
+    if(value===undefined || value===null || String(value).trim()==="") continue;
+    const n=Number(String(value).replace(/[^0-9.\-]/g,""));
+    if(Number.isFinite(n) && n>0) return n;
+  }
+  return 1;
+}
+
+function formatScoreWeight(value){
+  const n=Number(value);
+  if(!Number.isFinite(n)) return "1";
+  return Number.isInteger(n) ? String(n) : String(Number(n.toFixed(2)));
 }
 
 function canonicalStatus(status){
@@ -653,6 +800,7 @@ function validateAppJson(data){
   checklist.forEach((it,i)=>{
     it.item_no=it.item_no || it.item_id || it.id || (i+1);
     it.item_title=it.item_title || it.title || it.item || ("Inspection Item " + (i+1));
+    if(it.score_weight===undefined || it.score_weight===null || String(it.score_weight).trim()==="") it.score_weight=getItemScoreWeight(it);
     it.section_name=it.section_name || it.section || "Inspection Items";
     it.status=canonicalStatus(it.status);
     it.comment=normalizeComment(it.comment || "");
@@ -671,7 +819,7 @@ function loadReportInfo(){
     ["outlet_name","Location / Outlet",h.outlet_name || h.location_outlet || "",true,"text"],
     ["department_name","Department",h.department_name || "",true,"text"],
     ["inspection_date","Inspection Date & Time",h.inspection_date || "",true,"datetime-local"],
-    ["person_on_duty","Person on Duty",h.person_on_duty || "",false,"text"],
+    ["person_on_duty","Person on Duty",h.person_on_duty || "",true,"text"],
     ["inspector_name","Inspection Done By",h.inspector_name || h.auditor_name || "",true,"text"]
   ];
   $("reportInfoGrid").innerHTML=fields.map(([id,label,value,required,type])=>`
@@ -682,7 +830,7 @@ function loadReportInfo(){
   `).join("");
   fields.forEach(([id])=>{
     const el=$("eval_"+id);
-    if(el) el.addEventListener("input",collectReportInfo);
+    if(el) el.addEventListener("input",()=>{el.classList.remove("field-error");collectReportInfo();});
   });
   collectReportInfo();
 }
@@ -734,16 +882,40 @@ function collectReportInfo(){
 
 function validateReportInfoBeforeSave(){
   const missing=[];
-  document.querySelectorAll("#reportInfoGrid input[data-required='1']").forEach(el=>{
+  let firstMissingEl=null;
+
+  document.querySelectorAll("#reportInfoGrid input[data-required='1'], #reportInfoGrid select[data-required='1']").forEach(el=>{
     const ok=!!el.value.trim();
     el.classList.toggle("field-error",!ok);
     if(!ok){
+      if(!firstMissingEl) firstMissingEl=el;
       const label=el.closest(".eval-field").querySelector("label").textContent.replace("*","").trim();
-      missing.push(label);
+      missing.push("Report Information: " + label);
     }
   });
+
+  getChecklistArray(loadedData).forEach((it,idx)=>{
+    const status=canonicalStatus(it.status);
+    const row=document.querySelector(`.check-row[data-index="${idx}"]`);
+    const isMissing=(status==="unrated" || !status);
+    if(row) row.classList.toggle("item-error",isMissing);
+    if(isMissing){
+      if(!firstMissingEl && row) firstMissingEl=row;
+      const itemNo=it.item_no || (idx+1);
+      const title=it.item_title || "Inspection Item";
+      missing.push("Checklist Item " + itemNo + ": " + title + " - select a rating");
+    }
+  });
+
   if(missing.length){
-    alert("Please complete required report information before saving JSON:\n\n- " + missing.join("\n- "));
+    showAppModal(
+      "Missing Required Information",
+      buildMissingListHtml(missing,"Please complete all required report information and rate every checklist item before saving the JSON file."),
+      {tone:"warning",icon:"⚠️"}
+    );
+    if(firstMissingEl && firstMissingEl.scrollIntoView){
+      setTimeout(()=>firstMissingEl.scrollIntoView({behavior:"smooth",block:"center"}),150);
+    }
     return false;
   }
   return true;
@@ -835,18 +1007,29 @@ function renderGeneralPhotos(){
   photos.forEach((p,idx)=>{
     const src=(typeof p==="string") ? p : (p.data_base64 || p.data || "");
     const caption=(typeof p==="object") ? (p.caption || p.comment || "") : "";
+    const rotation=getPhotoRotation(p);
     if(!src) return;
     const card=document.createElement("div");
     card.className="general-photo-card";
     card.innerHTML=`
       <div class="general-photo-head">
         <strong>Photo #${idx+1}</strong>
-        <button type="button" class="mini-btn mini-btn-danger">Delete</button>
+        <div class="general-photo-tools">
+          <button type="button" class="mini-btn mini-btn-rotate" title="Rotate photo">↻</button>
+          <button type="button" class="mini-btn mini-btn-danger">Delete</button>
+        </div>
       </div>
-      <div class="general-photo-wrap"><img src="${src}" alt="General photo"></div>
+      <div class="general-photo-wrap"><img src="${src}" alt="General photo" style="transform:${photoTransform(rotation)}"></div>
       <div class="general-photo-caption"><textarea placeholder="- Photo comment">${safe(caption)}</textarea></div>
     `;
-    card.querySelector("img").onclick=()=>openLightbox(src);
+    card.querySelector("img").onclick=()=>openLightbox(src,getPhotoRotation(photos[idx]));
+    card.querySelector(".mini-btn-rotate").onclick=()=>{
+      rotatePhoto(photos,idx,deg=>{
+        const img=card.querySelector("img");
+        if(img) img.style.transform=photoTransform(deg);
+      });
+      collectApplicationSummary();
+    };
     card.querySelector(".mini-btn-danger").onclick=()=>{
       photos.splice(idx,1);
       collectApplicationSummary();
@@ -890,25 +1073,35 @@ function groupChecklist(){
 }
 
 function sectionScore(items){
-  let rated=0,total=0;
+  let rated=0,total=0,totalWeight=0;
   items.forEach(it=>{
     const s=statusScore(it.status);
-    if(s!==null){rated++;total+=s;}
+    if(s!==null){
+      const w=getItemScoreWeight(it);
+      rated++;
+      total+=s*w;
+      totalWeight+=w;
+    }
   });
-  return rated ? Math.round(total/rated) : 0;
+  return totalWeight ? Math.round(total/totalWeight) : 0;
 }
 
 function updateSummary(){
-  let rated=0,total=0,achieved=0,partial=0,failed=0;
+  let rated=0,total=0,totalWeight=0,achieved=0,partial=0,failed=0;
   getChecklistArray(loadedData).forEach(it=>{
     it.status=canonicalStatus(it.status);
     const s=statusScore(it.status);
-    if(s!==null){rated++;total+=s;}
+    if(s!==null){
+      const w=getItemScoreWeight(it);
+      rated++;
+      total+=s*w;
+      totalWeight+=w;
+    }
     if(it.status==="achieved") achieved++;
     if(it.status==="partial") partial++;
     if(it.status==="failed") failed++;
   });
-  const score=rated ? Math.round(total/rated) : 0;
+  const score=totalWeight ? Math.round(total/totalWeight) : 0;
   $("scoreVal").textContent=score+"%";
   $("ratedVal").textContent=rated;
   $("achievedVal").textContent=achieved;
@@ -959,6 +1152,7 @@ function renderItem(item){
   row.innerHTML=`
     <div class="check-title">
       ${safe(item.item_no)}. ${safe(item.item_title)}
+      <span class="score-weight-label">Score Weight: ${safe(formatScoreWeight(getItemScoreWeight(item)))}</span>
       <div class="check-meta">${safe(item.section_name || "")}</div>
     </div>
     <div class="rating-group">
@@ -982,6 +1176,7 @@ function renderItem(item){
   row.querySelectorAll('input[type="radio"]').forEach(radio=>{
     radio.addEventListener("change",()=>{
       item.status=radio.value;
+      row.classList.remove("item-error");
       row.classList.toggle("row-unrated", item.status==="unrated");
       row.querySelectorAll(".status-opt").forEach(x=>x.classList.remove("is-selected"));
       radio.closest(".status-opt").classList.add("is-selected");
@@ -1036,16 +1231,26 @@ function drawPhotos(row,item){
   grid.innerHTML="";
   photos.forEach((p,idx)=>{
     const src=p.data_base64 || p.data || p;
+    const rotation=getPhotoRotation(p);
     const card=document.createElement("div");
     card.className="photo-card";
     card.innerHTML=`
       <div class="photo-head">
         <div class="photo-num">Photo #${idx+1}</div>
-        <div class="photo-tools"><button type="button" class="mini-btn mini-btn-danger">Delete</button></div>
+        <div class="photo-tools">
+          <button type="button" class="mini-btn mini-btn-rotate" title="Rotate photo">↻</button>
+          <button type="button" class="mini-btn mini-btn-danger">Delete</button>
+        </div>
       </div>
-      <div class="photo-wrap"><img class="photo-img" src="${src}" alt="Evidence photo"></div>
+      <div class="photo-wrap"><img class="photo-img" src="${src}" alt="Evidence photo" style="transform:${photoTransform(rotation)}"></div>
     `;
-    card.querySelector(".photo-img").onclick=()=>openLightbox(src);
+    card.querySelector(".photo-img").onclick=()=>openLightbox(src,getPhotoRotation(photos[idx]));
+    card.querySelector(".mini-btn-rotate").onclick=()=>{
+      rotatePhoto(photos,idx,deg=>{
+        const img=card.querySelector(".photo-img");
+        if(img) img.style.transform=photoTransform(deg);
+      });
+    };
     card.querySelector(".mini-btn-danger").onclick=()=>{
       photos.splice(idx,1);
       drawPhotos(row,item);
@@ -1072,8 +1277,40 @@ function fileToDataUrl(file){
   });
 }
 
-function openLightbox(src){
-  $("lightboxImg").src=src;
+function getPhotoRotation(photo){
+  if(photo && typeof photo==="object"){
+    const raw = photo.rotation_deg ?? photo.rotation ?? 0;
+    const value = Number(raw);
+    return Number.isFinite(value) ? ((value % 360) + 360) % 360 : 0;
+  }
+  return 0;
+}
+
+function photoTransform(rotation){
+  rotation = ((Number(rotation)||0) % 360 + 360) % 360;
+  const needsScale = rotation === 90 || rotation === 270;
+  return `rotate(${rotation}deg) scale(${needsScale ? 0.74 : 1})`;
+}
+
+function normalizePhotoObject(photos,idx){
+  const current = photos[idx];
+  if(current && typeof current === "object") return current;
+  const converted = {photo_name:`Photo #${idx+1}`,mime_type:"image/jpeg",data_base64:current || "",rotation_deg:0};
+  photos[idx]=converted;
+  return converted;
+}
+
+function rotatePhoto(photos,idx,onChanged){
+  const photo = normalizePhotoObject(photos,idx);
+  photo.rotation_deg = (getPhotoRotation(photo) + 90) % 360;
+  if(typeof onChanged === "function") onChanged(photo.rotation_deg);
+  scheduleAutoSaveDraft("photo-rotate");
+}
+
+function openLightbox(src,rotation=0){
+  const img=$("lightboxImg");
+  img.src=src;
+  img.style.transform=photoTransform(rotation);
   $("lightbox").classList.add("open");
 }
 
@@ -1081,6 +1318,7 @@ function closeLightbox(event){
   if(event && event.target && event.target.id!=="lightbox") return;
   $("lightbox").classList.remove("open");
   $("lightboxImg").src="";
+  $("lightboxImg").style.transform="";
 }
 
 
@@ -1170,7 +1408,7 @@ $("jsonInput").addEventListener("change",event=>{
       afterLoad();
       showSaveShareNote("Loaded through standard file input. This browser may not allow direct overwrite; Save JSON will use Save As/download fallback.");
     }catch(err){
-      alert(err.message || String(err));
+      showAppModal("Invalid JSON File", safe(err.message || String(err)), {tone:"error",icon:"⛔"});
     }finally{
       event.target.value="";
     }
@@ -1182,6 +1420,7 @@ function afterLoad(){
   $("emptyState").classList.add("hidden");
   $("reportSheet").classList.remove("hidden");
   $("saveBtn").disabled=false;
+  $("clearFormBtn").disabled=false;
   $("clearBtn").disabled=false;
   document.querySelectorAll(".loaded-only").forEach(x=>x.classList.remove("hidden"));
   $("fileInfo").textContent=loadedFileName;
@@ -1199,6 +1438,7 @@ function clearLoadedNow(){
   $("reportSheet").classList.add("hidden");
   $("emptyState").classList.remove("hidden");
   $("saveBtn").disabled=true;
+  $("clearFormBtn").disabled=true;
   $("clearBtn").disabled=true;
   document.querySelectorAll(".loaded-only").forEach(x=>x.classList.add("hidden"));
   $("fileInfo").textContent="No file loaded";
@@ -1231,6 +1471,64 @@ async function openJsonFile(){
     }
   }
   $("jsonInput").click();
+}
+
+function openClearFormModal(){
+  if(!loadedData) return;
+  $("clearFormConfirmOverlay").classList.add("open");
+}
+
+function closeClearFormModal(){
+  $("clearFormConfirmOverlay").classList.remove("open");
+}
+
+function confirmClearForm(){
+  closeClearFormModal();
+  clearFormNow();
+}
+
+function clearFormNow(){
+  if(!loadedData) return;
+
+  loadedData.report_header = loadedData.report_header || {};
+  ["property_name","hotel_name","outlet_name","location_outlet","department_name","inspection_date","person_on_duty","inspector_name","auditor_name","score","rated_count","achieved_count","partial_count","failed_count"].forEach(key=>{
+    delete loadedData.report_header[key];
+  });
+
+  getChecklistArray(loadedData).forEach(it=>{
+    it.status = "unrated";
+    it.comment = "";
+    it.photos_base64 = [];
+    it.attention_color = "";
+    delete it.score;
+    delete it.rating;
+  });
+
+  loadedData.summary_notes = loadedData.summary_notes || {};
+  loadedData.summary_notes.general_observation = "";
+  loadedData.summary_notes.corrective_action = "";
+  loadedData.summary_notes.general_corrective_action = "";
+  loadedData.summary_notes.general_photos_base64 = [];
+  loadedData.general_observation = "";
+  loadedData.general_corrective_action = "";
+  loadedData.general_photos_base64 = [];
+  loadedData.general_photos = [];
+
+  document.querySelectorAll(".field-error,.item-error").forEach(el=>{
+    el.classList.remove("field-error","item-error");
+  });
+
+  loadReportInfo();
+  loadApplicationSummary();
+  renderChecklist();
+  updateSummary();
+  scheduleAutoSaveDraft("clearForm");
+
+  const reportSheet = $("reportSheet");
+  if(reportSheet && reportSheet.scrollIntoView){
+    reportSheet.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  toast("Form cleared successfully");
 }
 
 function openClearModal(){
@@ -1371,7 +1669,7 @@ function loadDraftBrowser(){
   try{
     const jsonText=localStorage.getItem(BROWSER_DRAFT_KEY);
     if(!jsonText){
-      alert("No browser draft found on this device/browser.");
+      showAppModal("No Browser Draft Found", "No browser draft was found on this device/browser.", {tone:"warning",icon:"ℹ️"});
       return;
     }
     loadedData=validateAppJson(JSON.parse(jsonText));
@@ -1407,7 +1705,7 @@ async function writeJsonToLoadedFile(jsonText){
         permission = await writableFileHandle.requestPermission({mode:"readwrite"});
       }
       if(permission !== "granted"){
-        showSaveShareNote("Overwrite permission was denied. Use Save As / Save JSON instead.");
+        showSaveShareNote("Overwrite permission was denied by the browser or device settings. The system will try Save As/download fallback.");
         return false;
       }
     }
@@ -1417,7 +1715,7 @@ async function writeJsonToLoadedFile(jsonText){
     return true;
   }catch(err){
     console.warn("Overwrite failed", err);
-    showSaveShareNote("Direct overwrite is blocked by this browser. Use Save As / Save JSON.");
+    showSaveShareNote("Direct overwrite is blocked by this browser or device settings. The system will try Save As/download fallback.");
     return false;
   }
 }
