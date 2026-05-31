@@ -561,6 +561,36 @@ body{font-family:"Segoe UI",Inter,Arial,sans-serif;color:var(--text);background:
   }
 }
 
+
+/* ===== FINAL REQUEST: clear buttons order + warning color ===== */
+/* Clear Form is placed under Dark Mode in the HTML button order.
+   Both clear actions use warning orange while other buttons keep Import JSON color. */
+.btn-warning,
+#clearFormBtn,
+#clearBtn,
+button[onclick="confirmClearForm()"],
+button[onclick="confirmClearLoaded()"]{
+  background:linear-gradient(135deg,#f59e0b,#b45309) !important;
+  color:#fff !important;
+  border:none !important;
+}
+.btn-warning:hover,
+#clearFormBtn:hover,
+#clearBtn:hover,
+button[onclick="confirmClearForm()"]:hover,
+button[onclick="confirmClearLoaded()"]:hover{
+  filter:brightness(1.08) !important;
+  transform:translateY(-1px);
+}
+.btn-warning:disabled,
+#clearFormBtn:disabled,
+#clearBtn:disabled{
+  opacity:.45 !important;
+  cursor:not-allowed !important;
+  transform:none !important;
+  filter:none !important;
+}
+
 </style>
 </head>
 <body>
@@ -592,9 +622,9 @@ body{font-family:"Segoe UI",Inter,Arial,sans-serif;color:var(--text);background:
         <button class="btn btn-primary" onclick="openJsonFile()">📂 Import JSON File</button>
         <input class="file-input" id="jsonInput" type="file" accept=".json,application/json">
         <button class="btn btn-soft" id="saveBtn" onclick="saveJson()" disabled>💾 Save JSON File</button>
-        <button class="btn btn-theme" id="clearFormBtn" onclick="openClearFormModal()" disabled>🧹 Clear Form</button>
         <button class="btn btn-theme" id="themeBtn" onclick="toggleTheme()">🌙 Dark Mode</button>
-        <button class="btn btn-danger" id="clearBtn" onclick="openClearModal()" disabled>🗑️ Clear Loaded JSON</button>
+        <button class="btn btn-warning" id="clearFormBtn" onclick="openClearFormModal()" disabled>🧹 Clear Form</button>
+        <button class="btn btn-warning" id="clearBtn" onclick="openClearModal()" disabled>🗑️ Clear Loaded JSON</button>
         <div class="autosave-badge" id="draftStatus"></div>
       </div>
     </div>
@@ -696,7 +726,7 @@ body{font-family:"Segoe UI",Inter,Arial,sans-serif;color:var(--text);background:
     </div>
     <div class="confirm-actions">
       <button class="btn btn-soft" type="button" onclick="closeClearModal()">Cancel</button>
-      <button class="btn btn-danger" type="button" onclick="confirmClearLoaded()">Clear Loaded JSON</button>
+      <button class="btn btn-warning" type="button" onclick="confirmClearLoaded()">Clear Loaded JSON</button>
     </div>
   </div>
 </div>
@@ -713,7 +743,7 @@ body{font-family:"Segoe UI",Inter,Arial,sans-serif;color:var(--text);background:
     </div>
     <div class="confirm-actions">
       <button class="btn btn-soft" type="button" onclick="closeClearFormModal()">Cancel</button>
-      <button class="btn btn-danger" type="button" onclick="confirmClearForm()">Clear Form</button>
+      <button class="btn btn-warning" type="button" onclick="confirmClearForm()">Clear Form</button>
     </div>
   </div>
 </div>
