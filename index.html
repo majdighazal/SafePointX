@@ -497,6 +497,70 @@ body{font-family:"Segoe UI",Inter,Arial,sans-serif;color:var(--text);background:
   .app-modal-actions{display:grid;grid-template-columns:1fr}.app-modal-actions .btn{width:100%}
 }
 
+
+
+/* ===== FINAL REQUEST: unified button color + mobile autosave section ===== */
+/* Make all action buttons use the same corporate gradient as Import JSON File. */
+.btn,
+.btn-primary,
+.btn-soft,
+.btn-danger,
+.btn-theme{
+  background:linear-gradient(135deg,var(--brand),var(--accent)) !important;
+  color:#fff !important;
+  border:none !important;
+}
+.btn:hover,
+.btn-primary:hover,
+.btn-soft:hover,
+.btn-danger:hover,
+.btn-theme:hover{
+  filter:brightness(1.08) !important;
+  transform:translateY(-1px);
+}
+.btn:disabled{
+  opacity:.45 !important;
+  cursor:not-allowed !important;
+  transform:none !important;
+  filter:none !important;
+}
+/* Small photo action buttons follow the same color and keep equal sizing. */
+.mini-btn,
+.mini-btn-danger,
+.mini-btn-rotate{
+  background:linear-gradient(135deg,var(--brand),var(--accent)) !important;
+  color:#fff !important;
+  border:none !important;
+  min-width:58px !important;
+  padding:4px 8px !important;
+  text-align:center !important;
+}
+/* Keep auto-save label visually separated under the button group on phone/tablet view. */
+@media(max-width:1050px){
+  .panel .stack #draftStatus.autosave-badge{
+    grid-column:1 / -1 !important;
+    width:100% !important;
+    margin-top:8px !important;
+    padding:10px 12px !important;
+    border:1px solid var(--line) !important;
+    border-radius:12px !important;
+    background:var(--info-card-bg) !important;
+    color:var(--muted) !important;
+    font-size:11px !important;
+    line-height:1.45 !important;
+    font-weight:900 !important;
+    text-align:center !important;
+  }
+}
+@media(max-width:540px){
+  .panel .stack{
+    grid-template-columns:1fr !important;
+  }
+  .panel .stack #draftStatus.autosave-badge{
+    margin-top:10px !important;
+  }
+}
+
 </style>
 </head>
 <body>
