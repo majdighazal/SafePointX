@@ -246,6 +246,24 @@ body{font-family:"Segoe UI",Inter,Arial,sans-serif;color:var(--text);background:
   padding:8px 10px;font-size:13px;color:var(--field-text);
   background:var(--field-bg);outline:none;font-family:inherit;min-height:38px;
 }
+.eval-field select[multiple]{
+  min-height:118px;
+  resize:vertical;
+  overflow:auto;
+  cursor:pointer;
+}
+.eval-field select[multiple] option{
+  padding:7px 8px;
+  font-weight:800;
+}
+.eval-field .select-help{
+  display:block;
+  margin-top:5px;
+  color:var(--muted);
+  font-size:10px;
+  font-weight:800;
+  line-height:1.35;
+}
 .eval-field input:focus,.eval-field select:focus{
   border-color:var(--accent);box-shadow:0 0 0 3px rgba(14,165,164,.12);
 }
@@ -462,6 +480,170 @@ body{font-family:"Segoe UI",Inter,Arial,sans-serif;color:var(--text);background:
 }
 
 
+
+
+/* ===== NORMAL WEB-STYLE MULTI SELECT DROPDOWN ===== */
+/* Keep the field closed and compact. The option list appears only after click,
+   like a normal website dropdown, with internal vertical scrolling. */
+.sheet,
+.content,
+.section,
+.sec-body,
+.report-info-grid{
+  overflow:visible !important;
+}
+.eval-field.dropdown-field{
+  position:relative;
+  overflow:visible !important;
+  z-index:20;
+}
+.eval-field.dropdown-field.open{
+  z-index:5000;
+}
+.dropdown-select-btn{
+  width:100%;
+  min-height:40px;
+  border:1px solid var(--field-border);
+  border-radius:9px;
+  padding:8px 38px 8px 10px;
+  background:var(--field-bg);
+  color:var(--field-text);
+  font-family:inherit;
+  font-size:13px;
+  font-weight:800;
+  text-align:left;
+  cursor:pointer;
+  position:relative;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.dropdown-select-btn::after{
+  content:"▾";
+  position:absolute;
+  right:12px;
+  top:50%;
+  transform:translateY(-50%);
+  color:var(--muted);
+  font-size:13px;
+  pointer-events:none;
+}
+.dropdown-field.open .dropdown-select-btn{
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px rgba(14,165,164,.12);
+}
+.dropdown-field.open .dropdown-select-btn::after{
+  content:"▴";
+}
+.dropdown-options{
+  display:none;
+  position:absolute;
+  left:0;
+  right:0;
+  top:calc(100% + 5px);
+  width:100%;
+  min-width:100%;
+  max-height:min(420px,55vh);
+  overflow-y:auto;
+  overflow-x:hidden;
+  overscroll-behavior:contain;
+  scrollbar-gutter:stable;
+  background:var(--card);
+  color:var(--text);
+  border:1px solid var(--field-border);
+  border-radius:10px;
+  box-shadow:0 18px 45px rgba(15,23,42,.24);
+  padding:5px;
+  z-index:9999;
+}
+.dropdown-field.open .dropdown-options{
+  display:block;
+}
+.dropdown-options::-webkit-scrollbar{width:10px}
+.dropdown-options::-webkit-scrollbar-track{background:var(--info-card-bg);border-radius:10px}
+.dropdown-options::-webkit-scrollbar-thumb{background:var(--muted);border-radius:10px;border:2px solid var(--info-card-bg)}
+.dropdown-option{
+  display:flex !important;
+  align-items:center;
+  gap:9px;
+  width:100%;
+  min-height:36px;
+  padding:8px 9px !important;
+  margin:0 !important;
+  border-radius:7px;
+  cursor:pointer;
+  font-size:13px !important;
+  font-weight:800 !important;
+  color:var(--text) !important;
+  text-transform:none !important;
+  letter-spacing:0 !important;
+  background:transparent;
+}
+.dropdown-option:hover{
+  background:var(--info-card-bg);
+}
+.dropdown-option input{
+  width:17px;
+  height:17px;
+  min-width:17px;
+  accent-color:var(--brand);
+  cursor:pointer;
+}
+.dropdown-option span{
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.dropdown-empty{
+  padding:12px 10px;
+  color:var(--muted);
+  font-size:12px;
+  font-weight:800;
+}
+.dropdown-footer{
+  position:sticky;
+  bottom:-5px;
+  margin:6px -5px -5px;
+  padding:7px;
+  background:var(--card);
+  border-top:1px solid var(--line);
+  display:flex;
+  justify-content:flex-end;
+}
+.dropdown-done-btn{
+  width:auto;
+  min-height:30px;
+  border:none;
+  border-radius:8px;
+  padding:6px 14px;
+  background:linear-gradient(135deg,var(--brand),var(--accent));
+  color:#fff;
+  font-size:12px;
+  font-weight:900;
+  cursor:pointer;
+}
+.dropdown-summary{
+  display:block;
+  margin-top:5px;
+  color:var(--muted);
+  font-size:10px;
+  font-weight:800;
+  line-height:1.35;
+}
+[data-theme="dark"] .dropdown-options,
+[data-theme="dark"] .dropdown-footer{
+  background:#1e293b;
+}
+[data-theme="dark"] .dropdown-option:hover{
+  background:#334155;
+}
+@media(max-width:540px){
+  .dropdown-options{
+    max-height:min(360px,60vh);
+  }
+}
+
 /* ===== REQUIRED SAVE VALIDATION MODAL + MISSING FIELD HIGHLIGHT ===== */
 .app-modal-overlay{
   display:none;position:fixed;inset:0;background:rgba(15,23,42,.58);
@@ -484,12 +666,14 @@ body{font-family:"Segoe UI",Inter,Arial,sans-serif;color:var(--text);background:
 .app-modal-actions .btn{width:auto;min-width:120px}
 .eval-field input.field-error,
 .eval-field select.field-error,
+.eval-field .dropdown-select-btn.field-error,
 .summary-field textarea.field-error,
 .comment-field textarea.field-error{
   border-color:#ef4444!important;box-shadow:0 0 0 3px rgba(239,68,68,.15)!important;background:#fff1f2!important;
 }
 [data-theme="dark"] .eval-field input.field-error,
 [data-theme="dark"] .eval-field select.field-error,
+[data-theme="dark"] .eval-field .dropdown-select-btn.field-error,
 [data-theme="dark"] .summary-field textarea.field-error,
 [data-theme="dark"] .comment-field textarea.field-error{
   background:#4a1f28!important;color:#fff!important;
@@ -783,6 +967,9 @@ let loadedFileName="";
 let originalFileName="";
 let writableFileHandle=null;
 let itemPhotoTarget=null;
+let activeJsonEncryptedMode=false;
+let activeJsonEncryptionSourceMeta=null;
+const SAFEPOINTX_BUILTIN_JSON_SECRET="SafePointX Hybrid Inspection Builtin JSON Key v1|SafePointX Food Safety|Majdi RG";
 
 const $=id=>document.getElementById(id);
 
@@ -828,6 +1015,143 @@ function showAppModal(title,message,options={}){
 function closeAppModal(){
   const overlay=$("appModalOverlay");
   if(overlay) overlay.classList.remove("open");
+}
+
+
+function isEncryptedJsonWrapper(data){
+  return !!(data && typeof data === "object" && data.encrypted_payload === true && data.ciphertext_base64 && data.salt_base64 && data.iv_base64);
+}
+function base64ToUint8Array(value){
+  const clean = String(value || "").replace(/\s+/g,"");
+  const binary = atob(clean);
+  const bytes = new Uint8Array(binary.length);
+  for(let i=0;i<binary.length;i++) bytes[i]=binary.charCodeAt(i);
+  return bytes;
+}
+function uint8ArrayToBase64(bytes){
+  let binary="";
+  const chunkSize=0x8000;
+  for(let i=0;i<bytes.length;i+=chunkSize){
+    binary += String.fromCharCode.apply(null, bytes.subarray(i,i+chunkSize));
+  }
+  return btoa(binary);
+}
+async function deriveSafePointBuiltInJsonKey(salt, usage){
+  if(!window.crypto || !crypto.subtle) throw new Error("This browser does not support secure JSON encryption/decryption. Please use a modern Chrome, Edge, Safari, or Firefox browser.");
+  const encoder = new TextEncoder();
+  const secretBytes = encoder.encode(SAFEPOINTX_BUILTIN_JSON_SECRET);
+  const combined = new Uint8Array(secretBytes.length + salt.length);
+  combined.set(secretBytes, 0);
+  combined.set(salt, secretBytes.length);
+  const digest = await crypto.subtle.digest("SHA-256", combined);
+  return crypto.subtle.importKey("raw", digest, {name:"AES-GCM"}, false, usage);
+}
+async function decryptFullJsonWrapper(wrapper){
+  const salt = base64ToUint8Array(wrapper.salt_base64);
+  const iv = base64ToUint8Array(wrapper.iv_base64);
+  const cipher = base64ToUint8Array(wrapper.ciphertext_base64);
+  const aadText = wrapper.aad || "SafePointX Food Safety Full JSON v4 Auto";
+  const encoder = new TextEncoder();
+  const key = await deriveSafePointBuiltInJsonKey(salt, ["decrypt"]);
+  const plainBuffer = await crypto.subtle.decrypt(
+    {name:"AES-GCM", iv, additionalData:encoder.encode(aadText), tagLength:128},
+    key,
+    cipher
+  );
+  const decrypted = JSON.parse(new TextDecoder().decode(plainBuffer));
+  if(!decrypted || typeof decrypted !== "object") throw new Error("Decrypted JSON payload is invalid.");
+  return decrypted;
+}
+function setJsonAccessRuntime(encryptedMode, sourceMeta){
+  activeJsonEncryptedMode = !!encryptedMode;
+  activeJsonEncryptionSourceMeta = sourceMeta || null;
+}
+function clearJsonAccessRuntime(){
+  activeJsonEncryptedMode=false;
+  activeJsonEncryptionSourceMeta=null;
+}
+async function decryptEncryptedJsonBeforeLoad(wrapper, fileName){
+  try{
+    const decrypted = await decryptFullJsonWrapper(wrapper);
+    decrypted.json_access = decrypted.json_access || {};
+    decrypted.json_access.protected = true;
+    decrypted.json_access.version = decrypted.json_access.version || 5;
+    decrypted.json_access.full_payload_encrypted = true;
+    decrypted.json_access.no_expiry = true;
+    decrypted.json_access.expiry_rule = decrypted.json_access.expiry_rule || "No automatic expiry.";
+    decrypted.json_access.expiry_date_encrypted = false;
+    decrypted.json_access_verified = true;
+    decrypted.json_access_verified_at = new Date().toISOString();
+    setJsonAccessRuntime(true, wrapper);
+    return decrypted;
+  }catch(err){
+    console.warn("Full JSON decrypt failed", err && err.message ? err.message : String(err));
+    showAppModal(
+      "Encrypted JSON Error",
+      "Could not open this encrypted SafePointX JSON file.<br><br>Please make sure it was exported by the matching SafePointX application/evaluator version.<br><br><b>Details:</b> " + safe(err && err.message ? err.message : String(err)),
+      {tone:"warning",icon:"⚠️"}
+    );
+    return null;
+  }
+}
+async function encryptFullJsonForSaving(plainText){
+  if(!window.crypto || !crypto.subtle) throw new Error("This browser does not support secure JSON encryption. Please use a modern Chrome, Edge, Safari, or Firefox browser.");
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const aadText = "SafePointX Food Safety Full JSON v4 Auto";
+  const encoder = new TextEncoder();
+  const key = await deriveSafePointBuiltInJsonKey(salt, ["encrypt"]);
+  const cipherBuffer = await crypto.subtle.encrypt(
+    {name:"AES-GCM", iv, additionalData:encoder.encode(aadText), tagLength:128},
+    key,
+    encoder.encode(plainText)
+  );
+  const dataObj = JSON.parse(plainText);
+  const meta = dataObj.json_access || {};
+  const wrapper = {
+    source:"SafePointX Food Safety",
+    file_type:"SafePointX Hybrid Encrypted Inspection JSON",
+    schema_version:"4.0",
+    encrypted_payload:true,
+    protected:true,
+    version:4,
+    algorithm:"SHA256-BUILTIN-AES-256-GCM",
+    key_mode:"builtin_safePointx_evaluator",
+    iterations:0,
+    salt_base64:uint8ArrayToBase64(salt),
+    iv_base64:uint8ArrayToBase64(iv),
+    ciphertext_base64:uint8ArrayToBase64(new Uint8Array(cipherBuffer)),
+    aad:aadText,
+    no_expiry:true,
+    exported_at_utc:meta.exported_at_utc || new Date().toISOString(),
+    created_by:"SafePointX HTML Evaluator",
+    created_at:new Date().toISOString(),
+    notice:"This file is fully encrypted and opens automatically in the SafePointX HTML evaluator and application. "
+  };
+  return JSON.stringify(wrapper);
+}
+async function encryptJsonForOutputIfNeeded(plainText){
+  if(activeJsonEncryptedMode){
+    return await encryptFullJsonForSaving(plainText);
+  }
+  return plainText;
+}
+async function loadJsonTextWithAccessControl(jsonText, fileName, handle=null, options={}){
+  const parsedWrapper = JSON.parse(jsonText);
+  let parsed = parsedWrapper;
+  clearJsonAccessRuntime();
+  if(isEncryptedJsonWrapper(parsedWrapper)){
+    parsed = await decryptEncryptedJsonBeforeLoad(parsedWrapper, fileName);
+    if(!parsed) return false;
+  }
+  loadedData = validateAppJson(parsed);
+  loadedFileName = fileName || "SafePointX_HybridInspection.json";
+  originalFileName = loadedFileName;
+  writableFileHandle = handle;
+  afterLoad();
+  if(options.note) showSaveShareNote(options.note);
+  if(options.toast) toast(options.toast);
+  return true;
 }
 document.addEventListener("keydown",e=>{
   if(e.key==="Escape"){
@@ -922,25 +1246,142 @@ function validateAppJson(data){
   return data;
 }
 
-function loadReportInfo(){
-  const h=loadedData.report_header || {};
-  const fields=[
-    ["property_name","Hotel / Property Name",h.property_name || h.hotel_name || "",true,"text"],
-    ["outlet_name","Location / Outlet",h.outlet_name || h.location_outlet || "",true,"text"],
-    ["department_name","Department",h.department_name || "",true,"text"],
-    ["inspection_date","Inspection Date & Time",h.inspection_date || "",true,"datetime-local"],
-    ["person_on_duty","Person on Duty",h.person_on_duty || "",true,"text"],
-    ["inspector_name","Inspection Done By",h.inspector_name || h.auditor_name || "",true,"text"]
-  ];
-  $("reportInfoGrid").innerHTML=fields.map(([id,label,value,required,type])=>`
+function masterArray(name){
+  const md = loadedData.master_data || loadedData.masters || {};
+  const value = md[name] || loadedData["all_"+name] || [];
+  return Array.isArray(value) ? value : [];
+}
+function masterNames(name, keys){
+  const values=[];
+  masterArray(name).forEach(entry=>{
+    if(entry===undefined || entry===null) return;
+    if(typeof entry==="string" || typeof entry==="number") values.push(String(entry));
+    else if(typeof entry==="object"){
+      for(const key of keys){
+        if(entry[key]!==undefined && entry[key]!==null && String(entry[key]).trim()){ values.push(String(entry[key])); break; }
+      }
+    }
+  });
+  return [...new Set(values.map(x=>String(x||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+}
+function normalizeMultiSelectionValues(value, availableValues){
+  const available = Array.isArray(availableValues) ? availableValues.map(v=>String(v||"")) : [];
+  if(Array.isArray(value)) return value.map(v=>String(v||"").trim()).filter(Boolean);
+  const raw = String(value || "").trim();
+  if(!raw) return [];
+  if(available.includes(raw)) return [raw];
+  return raw.split(/\s*[;,|]\s*/).map(v=>v.trim()).filter(Boolean);
+}
+function dropdownSelectHtml(id,label,value,required,values){
+  const selectedValues = new Set(normalizeMultiSelectionValues(value, values));
+  const cleanValues = [...new Set((values || []).map(v=>String(v||"").trim()).filter(Boolean))];
+  const selected = cleanValues.filter(v=>selectedValues.has(v));
+  const buttonText = selected.length ? selected.join(", ") : `Select ${label}`;
+  const optionRows = cleanValues.length ? cleanValues.map(v=>{
+    const checked = selectedValues.has(v) ? " checked" : "";
+    return `
+      <label class="dropdown-option">
+        <input type="checkbox" value="${safe(v)}"${checked}>
+        <span>${safe(v)}</span>
+      </label>`;
+  }).join("") : `<div class="dropdown-empty">No saved ${safe(label)} found in this file.</div>`;
+  const options = `${optionRows}<div class="dropdown-footer"><button type="button" class="dropdown-done-btn">Done</button></div>`;
+  return `
+    <div class="eval-field dropdown-field" data-id="${safe(id)}" data-label="${safe(label)}">
+      <label>${safe(label)} ${required ? '<span class="required">*</span>' : ''}</label>
+      <button type="button" class="dropdown-select-btn" id="eval_${id}_btn" title="${safe(buttonText)}">${safe(buttonText)}</button>
+      <div class="dropdown-options" id="eval_${id}_menu">${options}</div>
+      <input type="hidden" id="eval_${id}" value="${safe(selected.join(', '))}" ${required ? 'data-required="1"' : ''}>
+      <span class="dropdown-summary">${selected.length ? `${selected.length} selected` : 'Select from the dropdown list only.'}</span>
+    </div>
+  `;
+}
+function initializeReportInfoDropdowns(){
+  document.querySelectorAll("#reportInfoGrid .dropdown-field").forEach(field=>{
+    const btn=field.querySelector(".dropdown-select-btn");
+    const hidden=field.querySelector("input[type='hidden']");
+    const summary=field.querySelector(".dropdown-summary");
+    const label=field.dataset.label || "value";
+    const update=()=>{
+      const values=Array.from(field.querySelectorAll(".dropdown-option input:checked")).map(x=>String(x.value||"").trim()).filter(Boolean);
+      hidden.value=values.join(", ");
+      btn.textContent=values.length ? values.join(", ") : `Select ${label}`;
+      btn.title=btn.textContent;
+      summary.textContent=values.length ? `${values.length} selected` : "Select from the dropdown list only.";
+      btn.classList.remove("field-error");
+      hidden.classList.remove("field-error");
+      hidden.dispatchEvent(new Event("change",{bubbles:true}));
+    };
+    btn.addEventListener("click",ev=>{
+      ev.preventDefault();
+      ev.stopPropagation();
+      document.querySelectorAll("#reportInfoGrid .dropdown-field.open").forEach(other=>{ if(other!==field) other.classList.remove("open"); });
+      field.classList.toggle("open");
+      const menu=field.querySelector(".dropdown-options");
+      if(field.classList.contains("open") && menu){
+        const firstChecked=menu.querySelector(".dropdown-option input:checked");
+        if(firstChecked){
+          const row=firstChecked.closest(".dropdown-option");
+          if(row) row.scrollIntoView({block:"nearest"});
+        }else{
+          menu.scrollTop=0;
+        }
+      }
+    });
+    field.querySelectorAll(".dropdown-option input").forEach(chk=>{
+      chk.addEventListener("click",ev=>ev.stopPropagation());
+      chk.addEventListener("change",update);
+    });
+    const doneBtn=field.querySelector(".dropdown-done-btn");
+    if(doneBtn){
+      doneBtn.addEventListener("click",ev=>{
+        ev.preventDefault();
+        ev.stopPropagation();
+        field.classList.remove("open");
+      });
+    }
+    update();
+  });
+}
+if(!window.__spxDropdownCloseInstalled){
+  window.__spxDropdownCloseInstalled=true;
+  document.addEventListener("click",ev=>{
+    if(!ev.target.closest("#reportInfoGrid .dropdown-field")){
+      document.querySelectorAll("#reportInfoGrid .dropdown-field.open").forEach(field=>field.classList.remove("open"));
+    }
+  });
+  document.addEventListener("keydown",ev=>{
+    if(ev.key==="Escape") document.querySelectorAll("#reportInfoGrid .dropdown-field.open").forEach(field=>field.classList.remove("open"));
+  });
+}
+function inputFieldHtml(id,label,value,required,type){
+  return `
     <div class="eval-field">
       <label>${safe(label)} ${required ? '<span class="required">*</span>' : ''}</label>
       <input id="eval_${id}" type="${type}" value="${safe(normalizeDateForInput(type,value))}" ${required ? 'data-required="1"' : ''}>
     </div>
-  `).join("");
-  fields.forEach(([id])=>{
+  `;
+}
+function loadReportInfo(){
+  const h=loadedData.report_header || {};
+  const propertyList=masterNames("properties",["property_name","name","title"]);
+  const outletList=masterNames("outlets",["outlet_name","name","title"]);
+  const departmentList=masterNames("departments",["department_name","name","title"]);
+  const propertyValue = h.property_name || h.hotel_name || [];
+  const outletValue = h.outlet_name || h.location_outlet || [];
+  const departmentValue = h.department_name || [];
+  $("reportInfoGrid").innerHTML=
+    dropdownSelectHtml("property_name","Hotel / Property Name",propertyValue,true,propertyList) +
+    dropdownSelectHtml("outlet_name","Location / Outlet",outletValue,true,outletList) +
+    dropdownSelectHtml("department_name","Department",departmentValue,true,departmentList) +
+    inputFieldHtml("inspection_date","Inspection Date & Time",h.inspection_date || "",true,"datetime-local") +
+    inputFieldHtml("person_on_duty","Person on Duty",h.person_on_duty || "",true,"text") +
+    inputFieldHtml("inspector_name","Inspection Done By",h.inspector_name || h.auditor_name || "",true,"text");
+  initializeReportInfoDropdowns();
+  ["property_name","outlet_name","department_name","inspection_date","person_on_duty","inspector_name"].forEach(id=>{
     const el=$("eval_"+id);
     if(el) el.addEventListener("input",()=>{el.classList.remove("field-error");collectReportInfo();});
+    if(el) el.addEventListener("change",()=>{el.classList.remove("field-error");collectReportInfo();});
   });
   collectReportInfo();
 }
@@ -971,15 +1412,30 @@ function normalizeDateForInput(type,value){
   return value;
 }
 
+function getSelectValues(el){
+  if(!el) return [];
+  if(el.type==="hidden"){
+    return String(el.value||"").split(/\s*,\s*/).map(v=>v.trim()).filter(Boolean);
+  }
+  return Array.from(el.selectedOptions || []).map(o=>String(o.value||"").trim()).filter(Boolean);
+}
 function collectReportInfo(){
   if(!loadedData) return;
   loadedData.report_header=loadedData.report_header || {};
   const h=loadedData.report_header;
-  const ids=["property_name","outlet_name","department_name","inspection_date","person_on_duty","inspector_name"];
-  ids.forEach(id=>{
+  ["property_name","outlet_name","department_name"].forEach(id=>{
     const el=$("eval_"+id);
     if(!el) return;
-    let v=el.value.trim();
+    const values = getSelectValues(el);
+    h[id] = values.join(", ");
+    h[id + "_list"] = values;
+    if(id==="property_name") h.hotel_name = h[id];
+    if(id==="outlet_name") h.location_outlet = h[id];
+  });
+  ["inspection_date","person_on_duty","inspector_name"].forEach(id=>{
+    const el=$("eval_"+id);
+    if(!el) return;
+    let v=String(el.value||"").trim();
     if(id==="inspection_date" && v) v=v.replace("T"," ");
     h[id]=v;
   });
@@ -995,11 +1451,14 @@ function validateReportInfoBeforeSave(){
   let firstMissingEl=null;
 
   document.querySelectorAll("#reportInfoGrid input[data-required='1'], #reportInfoGrid select[data-required='1']").forEach(el=>{
-    const ok=!!el.value.trim();
+    const ok=!!String(el.value||"").trim();
     el.classList.toggle("field-error",!ok);
+    const field=el.closest(".eval-field");
+    const dropdownBtn=field ? field.querySelector(".dropdown-select-btn") : null;
+    if(dropdownBtn) dropdownBtn.classList.toggle("field-error",!ok);
     if(!ok){
-      if(!firstMissingEl) firstMissingEl=el;
-      const label=el.closest(".eval-field").querySelector("label").textContent.replace("*","").trim();
+      if(!firstMissingEl) firstMissingEl=dropdownBtn || el;
+      const label=field.querySelector("label").textContent.replace("*","").trim();
       missing.push("Report Information: " + label);
     }
   });
@@ -1453,12 +1912,7 @@ async function openJsonFile(){
       });
       const file=await handle.getFile();
       const text=await file.text();
-      loadedData=validateAppJson(JSON.parse(text));
-      loadedFileName=file.name;
-      originalFileName=file.name;
-      writableFileHandle=handle;
-      afterLoad();
-      toast("JSON file loaded successfully");
+      await loadJsonTextWithAccessControl(text, file.name, handle, {toast:"Hybrid Inspection JSON loaded successfully"});
       return;
     }catch(err){
       if(err && err.name==="AbortError") return;
@@ -1520,14 +1974,11 @@ $("jsonInput").addEventListener("change",event=>{
   const file=event.target.files[0];
   if(!file) return;
   const reader=new FileReader();
-  reader.onload=()=>{
+  reader.onload=async ()=>{
     try{
-      loadedData=validateAppJson(JSON.parse(reader.result));
-      loadedFileName=file.name;
-      originalFileName=file.name;
-      writableFileHandle=null;
-      afterLoad();
-      showSaveShareNote("Loaded through standard file input. This browser may not allow direct overwrite; Save JSON will use Save As/download fallback.");
+      await loadJsonTextWithAccessControl(reader.result, file.name, null, {
+        note:"Loaded through standard file input. This browser may not allow direct overwrite; Save JSON will use Save As/download fallback."
+      });
     }catch(err){
       showAppModal("Invalid JSON File", safe(err.message || String(err)), {tone:"error",icon:"⛔"});
     }finally{
@@ -1556,6 +2007,7 @@ function clearLoadedNow(){
   loadedFileName="";
   originalFileName="";
   writableFileHandle=null;
+  clearJsonAccessRuntime();
   $("reportSheet").classList.add("hidden");
   $("emptyState").classList.remove("hidden");
   $("saveBtn").disabled=true;
@@ -1570,28 +2022,25 @@ function clearLoadedNow(){
 
 
 async function openJsonFile(){
-  // On Chromium desktop this can keep a writable handle. On iPhone it falls back to normal file import.
   if(window.showOpenFilePicker){
     try{
-      const [handle] = await window.showOpenFilePicker({
-        multiple:false,
-        types:[{description:"JSON Files",accept:{"application/json":[".json"]}}]
+      const [handle]=await window.showOpenFilePicker({
+        types:[{description:"JSON Files",accept:{"application/json":[".json"]}}],
+        excludeAcceptAllOption:false,
+        multiple:false
       });
-      const file = await handle.getFile();
-      const text = await file.text();
-      loadedData=validateAppJson(JSON.parse(text));
-      loadedFileName=file.name;
-      originalFileName=file.name;
-      writableFileHandle=handle;
-      afterLoad();
-      toast("JSON file loaded successfully");
+      const file=await handle.getFile();
+      const text=await file.text();
+      await loadJsonTextWithAccessControl(text, file.name, handle, {toast:"Hybrid Inspection JSON loaded successfully"});
       return;
     }catch(err){
       if(err && err.name==="AbortError") return;
       console.warn(err);
+      document.getElementById('jsonInput').click();
+      return;
     }
   }
-  $("jsonInput").click();
+  document.getElementById('jsonInput').click();
 }
 
 function openClearFormModal(){
@@ -1680,7 +2129,7 @@ function confirmClearLoaded(){
   clearLoadedNow();
 }
 
-function prepareJsonForOutput(){
+async function prepareJsonForOutput(){
   if(!loadedData) throw new Error("Please import a SafePointX inspection plan JSON file first.");
   collectReportInfo();
   collectApplicationSummary();
@@ -1694,7 +2143,19 @@ function prepareJsonForOutput(){
   loadedData.updated_at=new Date().toISOString();
   loadedData.evaluator_saved_at=new Date().toISOString();
   loadedData.evaluator_mode="inspection_plan_completed";
-  return JSON.stringify(loadedData);
+  loadedData.json_access = loadedData.json_access || {};
+  if(activeJsonEncryptedMode){
+    loadedData.json_access.protected = true;
+    loadedData.json_access.version = loadedData.json_access.version || 3;
+    loadedData.json_access.full_payload_encrypted = true;
+    loadedData.json_access.no_expiry = true;
+    loadedData.json_access.expiry_rule = loadedData.json_access.expiry_rule || "No automatic expiry.";
+    loadedData.json_access.expiry_date_encrypted = false;
+    loadedData.json_access.algorithm = "PBKDF2-SHA256-AES-256-GCM";
+    loadedData.json_access.updated_at = new Date().toISOString();
+  }
+  const plainText = JSON.stringify(loadedData);
+  return await encryptJsonForOutputIfNeeded(plainText);
 }
 
 function getOutputFileName(){
@@ -1710,7 +2171,7 @@ function setDraftStatus(msg){
 let autoSaveTimer=null;
 let isRestoringAutoDraft=false;
 
-function autoSaveDraftBrowser(reason="auto"){
+async function autoSaveDraftBrowser(reason="auto"){
   if(!loadedData || isRestoringAutoDraft) return;
   try{
     collectReportInfo();
@@ -1723,7 +2184,8 @@ function autoSaveDraftBrowser(reason="auto"){
     loadedData.updated_at=new Date().toISOString();
     loadedData.evaluator_auto_saved_at=new Date().toISOString();
 
-    const jsonText=JSON.stringify(loadedData);
+    const plainText=JSON.stringify(loadedData);
+    const jsonText=await encryptJsonForOutputIfNeeded(plainText);
     const fileName=getOutputFileName();
     const savedAt=new Date().toLocaleString();
 
@@ -1744,18 +2206,16 @@ function scheduleAutoSaveDraft(reason="change"){
   autoSaveTimer=setTimeout(()=>autoSaveDraftBrowser(reason),700);
 }
 
-function restoreBrowserDraftOnRefresh(){
+async function restoreBrowserDraftOnRefresh(){
   try{
     const jsonText=localStorage.getItem(BROWSER_DRAFT_KEY);
     if(!jsonText) return false;
 
     isRestoringAutoDraft=true;
-    loadedData=validateAppJson(JSON.parse(jsonText));
-    loadedFileName=localStorage.getItem(BROWSER_DRAFT_KEY+"_name") || "Browser_Draft.json";
-    originalFileName=loadedFileName;
-    writableFileHandle=null;
-    afterLoad();
+    const name = localStorage.getItem(BROWSER_DRAFT_KEY+"_name") || "Browser_Draft.json";
+    const loaded = await loadJsonTextWithAccessControl(jsonText, name, null, {});
     isRestoringAutoDraft=false;
+    if(!loaded) return false;
 
     const savedAt=localStorage.getItem(BROWSER_DRAFT_KEY+"_time") || "";
     setDraftStatus("Restored draft: " + savedAt);
@@ -1800,18 +2260,16 @@ function attachAutoSaveListeners(){
 
 
 
-function loadDraftBrowser(){
+async function loadDraftBrowser(){
   try{
     const jsonText=localStorage.getItem(BROWSER_DRAFT_KEY);
     if(!jsonText){
       showAppModal("No Browser Draft Found", "No browser draft was found on this device/browser.", {tone:"warning",icon:"ℹ️"});
       return;
     }
-    loadedData=validateAppJson(JSON.parse(jsonText));
-    loadedFileName=localStorage.getItem(BROWSER_DRAFT_KEY+"_name") || "Browser_Draft.json";
-    originalFileName=loadedFileName;
-    writableFileHandle=null;
-    afterLoad();
+    const name = localStorage.getItem(BROWSER_DRAFT_KEY+"_name") || "Browser_Draft.json";
+    const loaded = await loadJsonTextWithAccessControl(jsonText, name, null, {});
+    if(!loaded) return;
     setDraftStatus("Loaded browser draft saved at: " + (localStorage.getItem(BROWSER_DRAFT_KEY+"_time") || ""));
     toast("Browser draft loaded");
   }catch(err){
@@ -1899,7 +2357,7 @@ function downloadJsonText(jsonText,fileName){
 
 async function saveJson(){
   try{
-    const jsonText=prepareJsonForOutput();
+    const jsonText=await prepareJsonForOutput();
     if(!jsonText) return;
     const fileName=getOutputFileName();
 
