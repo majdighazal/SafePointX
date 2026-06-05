@@ -1498,11 +1498,11 @@ function getSummaryNotesObject(){
 
 function getGeneralPhotosArray(){
   const n=getSummaryNotesObject();
-  let photos = loadedData.general_photos_base64 || loadedData.general_photos || n.general_photos_base64 || [];
+  let photos = loadedData.general_photos_base64 || loadedData.general_photos || n.general_photos_base64 || n.additional_photos_base64 || [];
   if(!Array.isArray(photos)) photos=[];
+  // Keep one active array in memory. Do NOT mirror the same photo array into
+  // several JSON keys because JSON.stringify() writes each Base64 photo again.
   loadedData.general_photos_base64=photos;
-  loadedData.general_photos=photos;
-  n.general_photos_base64=photos;
   return photos;
 }
 
@@ -1558,7 +1558,13 @@ function collectApplicationSummary(){
   loadedData.general_notes=guidanceText;
   loadedData.notes_guidance=guidanceText;
   loadedData.summary_notes_guidance=guidanceText;
-  n.general_photos_base64=getGeneralPhotosArray();
+  // General photos are stored only at top-level loadedData.general_photos_base64
+  // to avoid serializing duplicate Base64 copies under summary_notes.
+  loadedData.general_photos_base64=getGeneralPhotosArray();
+  delete n.general_photos_base64;
+  delete n.additional_photos_base64;
+  delete loadedData.general_photos;
+  delete loadedData.additional_photos_base64;
 }
 
 function triggerGeneralPhoto(){
@@ -1570,12 +1576,14 @@ document.addEventListener("change",async e=>{
   if(e.target && e.target.id==="generalPhotoInput"){
     const photos=getGeneralPhotosArray();
     for(const file of Array.from(e.target.files||[])){
-      const data=await fileToDataUrl(file);
-      photos.push({photo_name:file.name,mime_type:file.type || "image/jpeg",data_base64:data,caption:""});
+      const photoObj=await fileToOptimizedPhotoObject(file);
+      photoObj.caption="";
+      photos.push(photoObj);
     }
     e.target.value="";
     collectApplicationSummary();
     renderGeneralPhotos();
+    scheduleAutoSaveDraft("general-photo");
   }
 });
 
@@ -1796,13 +1804,9 @@ function isFlagged(item){
 async function addPhotosToItem(item,files){
   item.photos_base64=item.photos_base64 || [];
   for(const file of Array.from(files||[])){
-    const data=await fileToDataUrl(file);
-    item.photos_base64.push({
-      photo_name:file.name,
-      mime_type:file.type || "image/jpeg",
-      data_base64:data
-    });
+    item.photos_base64.push(await fileToOptimizedPhotoObject(file));
   }
+  scheduleAutoSaveDraft("item-photo");
 }
 
 function drawPhotos(row,item){
@@ -1848,6 +1852,10 @@ function refreshSectionPills(){
   });
 }
 
+const SPX_PHOTO_MAX_SIDE = 1280;
+const SPX_PHOTO_JPEG_QUALITY = 0.72;
+const SPX_PHOTO_RECOMPRESS_THRESHOLD = 420000; // data URL chars, roughly 300 KB binary
+
 function fileToDataUrl(file){
   return new Promise((resolve,reject)=>{
     const reader=new FileReader();
@@ -1855,6 +1863,115 @@ function fileToDataUrl(file){
     reader.onerror=reject;
     reader.readAsDataURL(file);
   });
+}
+
+function loadImageFromSrc(src){
+  return new Promise((resolve,reject)=>{
+    const img=new Image();
+    img.onload=()=>resolve(img);
+    img.onerror=reject;
+    img.src=src;
+  });
+}
+
+function canvasToJpegDataUrl(canvas,quality=SPX_PHOTO_JPEG_QUALITY){
+  try{
+    return canvas.toDataURL("image/jpeg",quality);
+  }catch(_){
+    return canvas.toDataURL("image/jpeg");
+  }
+}
+
+async function compressImageDataUrl(dataUrl,maxSide=SPX_PHOTO_MAX_SIDE,quality=SPX_PHOTO_JPEG_QUALITY){
+  const src=String(dataUrl||"");
+  if(!src.startsWith("data:image/")) return src;
+  const img=await loadImageFromSrc(src);
+  let width=img.naturalWidth || img.width || 0;
+  let height=img.naturalHeight || img.height || 0;
+  if(!width || !height) return src;
+  const scale=Math.min(1,maxSide/Math.max(width,height));
+  const targetW=Math.max(1,Math.round(width*scale));
+  const targetH=Math.max(1,Math.round(height*scale));
+  const canvas=document.createElement("canvas");
+  canvas.width=targetW;
+  canvas.height=targetH;
+  const ctx=canvas.getContext("2d",{alpha:false});
+  ctx.fillStyle="#ffffff";
+  ctx.fillRect(0,0,targetW,targetH);
+  ctx.drawImage(img,0,0,targetW,targetH);
+  return canvasToJpegDataUrl(canvas,quality);
+}
+
+async function fileToOptimizedPhotoObject(file){
+  const original=await fileToDataUrl(file);
+  let data=original;
+  let mime=file.type || "image/jpeg";
+  if(String(file.type||"").startsWith("image/")){
+    try{
+      data=await compressImageDataUrl(original);
+      mime="image/jpeg";
+    }catch(err){
+      console.warn("Photo compression failed; saving original image",err);
+    }
+  }
+  return {
+    photo_name:file.name,
+    mime_type:mime,
+    data_base64:data,
+    optimized:true
+  };
+}
+
+async function optimizePhotoObjectForJson(photo){
+  if(!photo) return photo;
+  if(typeof photo==="string"){
+    if(photo.length < SPX_PHOTO_RECOMPRESS_THRESHOLD) return photo;
+    try{return await compressImageDataUrl(photo);}catch(_){return photo;}
+  }
+  if(typeof photo!=="object") return photo;
+  const src=String(photo.data_base64 || photo.data || "");
+  if(!src || !src.startsWith("data:image/")) return photo;
+  if(photo.optimized && src.length < SPX_PHOTO_RECOMPRESS_THRESHOLD) return photo;
+  if(src.length < SPX_PHOTO_RECOMPRESS_THRESHOLD){
+    photo.optimized=true;
+    return photo;
+  }
+  try{
+    const compressed=await compressImageDataUrl(src);
+    photo.data_base64=compressed;
+    delete photo.data;
+    photo.mime_type="image/jpeg";
+    photo.optimized=true;
+  }catch(err){
+    console.warn("Existing photo optimization skipped",err);
+  }
+  return photo;
+}
+
+async function optimizeAllJsonPhotosBeforeSave(){
+  if(!loadedData) return;
+  for(const item of getChecklistArray(loadedData)){
+    if(Array.isArray(item.photos_base64)){
+      for(let i=0;i<item.photos_base64.length;i++){
+        item.photos_base64[i]=await optimizePhotoObjectForJson(item.photos_base64[i]);
+      }
+    }
+  }
+  const photos=getGeneralPhotosArray();
+  for(let i=0;i<photos.length;i++){
+    photos[i]=await optimizePhotoObjectForJson(photos[i]);
+  }
+}
+
+function removeDuplicatePhotoAliasesBeforeJson(){
+  if(!loadedData) return;
+  loadedData.summary_notes=loadedData.summary_notes || {};
+  loadedData.general_photos_base64=getGeneralPhotosArray();
+  delete loadedData.general_photos;
+  delete loadedData.additional_photos_base64;
+  delete loadedData.photos;
+  delete loadedData.summary_notes.general_photos_base64;
+  delete loadedData.summary_notes.additional_photos_base64;
 }
 
 function getPhotoRotation(photo){
@@ -2096,7 +2213,10 @@ function clearFormNow(){
   loadedData.notes_guidance = preservedGuidance;
   loadedData.summary_notes_guidance = preservedGuidance;
   loadedData.general_photos_base64 = [];
-  loadedData.general_photos = [];
+  delete loadedData.general_photos;
+  delete loadedData.additional_photos_base64;
+  delete loadedData.photos;
+  delete loadedData.summary_notes.additional_photos_base64;
 
   document.querySelectorAll(".field-error,.item-error").forEach(el=>{
     el.classList.remove("field-error","item-error");
@@ -2139,6 +2259,8 @@ async function prepareJsonForOutput(){
     it.comment=normalizeComment(it.comment || "");
     delete it._index;
   });
+  await optimizeAllJsonPhotosBeforeSave();
+  removeDuplicatePhotoAliasesBeforeJson();
   updateSummary();
   loadedData.updated_at=new Date().toISOString();
   loadedData.evaluator_saved_at=new Date().toISOString();
@@ -2180,6 +2302,8 @@ async function autoSaveDraftBrowser(reason="auto"){
       it.status=canonicalStatus(it.status);
       it.comment=normalizeComment(it.comment || "");
     });
+    await optimizeAllJsonPhotosBeforeSave();
+    removeDuplicatePhotoAliasesBeforeJson();
     updateSummary();
     loadedData.updated_at=new Date().toISOString();
     loadedData.evaluator_auto_saved_at=new Date().toISOString();
