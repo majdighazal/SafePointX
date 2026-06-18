@@ -1574,16 +1574,26 @@ function triggerGeneralPhoto(){
 
 document.addEventListener("change",async e=>{
   if(e.target && e.target.id==="generalPhotoInput"){
-    const photos=getGeneralPhotosArray();
-    for(const file of Array.from(e.target.files||[])){
-      const photoObj=await fileToOptimizedPhotoObject(file);
-      photoObj.caption="";
-      photos.push(photoObj);
-    }
+    const selectedFiles=Array.from(e.target.files||[]);
     e.target.value="";
+    const photos=getGeneralPhotosArray();
+    let failed=0;
+    for(const file of selectedFiles){
+      try{
+        const photoObj=await fileToOptimizedPhotoObject(file);
+        photoObj.caption="";
+        photos.push(photoObj);
+      }catch(err){
+        failed++;
+        console.warn("General photo upload skipped",file && file.name,err);
+      }
+    }
     collectApplicationSummary();
     renderGeneralPhotos();
-    scheduleAutoSaveDraft("general-photo");
+    if(selectedFiles.length!==failed) scheduleAutoSaveDraft("general-photo");
+    if(failed){
+      showAppModal("Some Photos Could Not Be Added", failed+" selected photo"+(failed===1?" was":"s were")+" not readable by the browser. Please try adding again or choose a different image.", {tone:"warning",icon:"⚠️"});
+    }
   }
 });
 
@@ -1785,10 +1795,44 @@ function renderItem(item){
     input.type="file";
     input.accept="image/*";
     input.multiple=true;
-    input.onchange=async ()=>{
-      await addPhotosToItem(item,input.files);
-      drawPhotos(row,item);
+    input.className="file-input";
+    input.setAttribute("aria-hidden","true");
+    input.style.display="block";
+    input.style.position="fixed";
+    input.style.left="-9999px";
+    input.style.top="0";
+    input.style.width="1px";
+    input.style.height="1px";
+    input.style.opacity="0";
+    input.style.pointerEvents="none";
+
+    let selectionStarted=false;
+    const cleanup=()=>{
+      input.value="";
+      if(input.parentNode) input.parentNode.removeChild(input);
+      window.removeEventListener("focus",cleanupAfterCancel);
     };
+    const cleanupAfterCancel=()=>{
+      setTimeout(()=>{
+        if(!selectionStarted) cleanup();
+      },500);
+    };
+
+    input.addEventListener("change",async ()=>{
+      selectionStarted=true;
+      const selectedFiles=Array.from(input.files||[]);
+      try{
+        if(selectedFiles.length){
+          await addPhotosToItem(item,selectedFiles);
+          drawPhotos(row,item);
+        }
+      }finally{
+        cleanup();
+      }
+    });
+
+    document.body.appendChild(input);
+    window.addEventListener("focus",cleanupAfterCancel);
     input.click();
   });
 
@@ -1803,10 +1847,22 @@ function isFlagged(item){
 
 async function addPhotosToItem(item,files){
   item.photos_base64=item.photos_base64 || [];
-  for(const file of Array.from(files||[])){
-    item.photos_base64.push(await fileToOptimizedPhotoObject(file));
+  const selectedFiles=Array.from(files||[]);
+  let failed=0;
+  for(const file of selectedFiles){
+    try{
+      item.photos_base64.push(await fileToOptimizedPhotoObject(file));
+    }catch(err){
+      failed++;
+      console.warn("Item photo upload skipped",file && file.name,err);
+    }
   }
-  scheduleAutoSaveDraft("item-photo");
+  if(selectedFiles.length!==failed){
+    scheduleAutoSaveDraft("item-photo");
+  }
+  if(failed){
+    showAppModal("Some Photos Could Not Be Added", failed+" selected photo"+(failed===1?" was":"s were")+" not readable by the browser. Please try adding again or choose a different image.", {tone:"warning",icon:"⚠️"});
+  }
 }
 
 function drawPhotos(row,item){
